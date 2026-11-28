@@ -69,6 +69,10 @@ func (rs *ReplicaServer) listReplicaDisks() map[string]*enginerpc.DiskInfo {
 }
 
 func (rs *ReplicaServer) getReplica() (replica *enginerpc.Replica) {
+	// Keep the replica and its snapshot chain stable while building the response.
+	rs.s.RLock()
+	defer rs.s.RUnlock()
+
 	state, info := rs.s.Status()
 	replica = &enginerpc.Replica{
 		Dirty:       info.Dirty,
